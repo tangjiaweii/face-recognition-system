@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.pyo
+*.db
+*.yml
+*.npy
+uploads/
+**/data/faces/
+**/uploads/
+*.log
+*.err
+.env
+venv/
+.venv/

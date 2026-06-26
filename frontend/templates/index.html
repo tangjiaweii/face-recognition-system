@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>人脸识别考勤系统</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👤</text></svg>">
+</head>
+<body>
+    <div id="app">
+        <!-- Navigation -->
+        <nav class="navbar" id="navbar">
+            <div class="nav-container">
+                <a class="nav-brand" href="#" onclick="showView('home')">
+                    <span class="brand-icon">🔹</span>
+                    <span class="brand-text">FaceID 人脸识别系统</span>
+                </a>
+                <div class="nav-menu" id="navMenu">
+                    <a href="#" onclick="showView('home')" class="nav-link" data-view="home">首页</a>
+                    <a href="#" onclick="showView('login')" class="nav-link" data-view="login" id="navLogin">登录</a>
+                    <a href="#" onclick="showView('register')" class="nav-link" data-view="register" id="navRegister">注册</a>
+                    <a href="#" onclick="showView('dashboard')" class="nav-link" data-view="dashboard" id="navDashboard" style="display:none">控制台</a>
+                    <a href="#" onclick="showView('admin')" class="nav-link" data-view="admin" id="navAdmin" style="display:none">管理</a>
+                    <a href="#" onclick="logout()" class="nav-link" id="navLogout" style="display:none">退出</a>
+                </div>
+                <div class="nav-toggle" onclick="toggleMobileMenu()">☰</div>
+            </div>
+        </nav>
+
+        <!-- Views -->
+        <main class="main-content">
+            <!-- Home View -->
+            <div class="view active" id="view-home">
+                <div class="hero">
+                    <div class="hero-content">
+                        <h1>人脸识别考勤系统</h1>
+                        <p class="hero-subtitle">基于人工智能的高精度人脸识别技术，实现快速、准确的考勤管理</p>
+                        <div class="hero-actions">
+                            <button class="btn btn-primary btn-lg" onclick="showView('register')">立即注册</button>
+                            <button class="btn btn-outline btn-lg" onclick="showView('login')">登录系统</button>
+                        </div>
+                    </div>
+                    <div class="hero-features">
+                        <div class="feature-card">
+                            <div class="feature-icon">📸</div>
+                            <h3>人脸注册</h3>
+                            <p>上传照片或使用摄像头采集人脸信息</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">⚡</div>
+                            <h3>快速识别</h3>
+                            <p>毫秒级人脸比对，精准识别身份</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">📊</div>
+                            <h3>数据统计</h3>
+                            <p>日/周/月识别记录统计与分析</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">🔒</div>
+                            <h3>安全可靠</h3>
+                            <p>数据加密存储，保障隐私安全</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Login View -->
+            <div class="view" id="view-login">
+                <div class="form-container">
+                    <div class="form-card">
+                        <h2>用户登录</h2>
+                        <p class="form-desc">请输入用户名和密码登录系统</p>
+                        <form id="loginForm" onsubmit="handleLogin(event)">
+                            <div class="form-group">
+                                <label for="loginUsername">用户名</label>
+                                <input type="text" id="loginUsername" class="form-input" placeholder="请输入用户名" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="loginPassword">密码</label>
+                                <input type="password" id="loginPassword" class="form-input" placeholder="请输入密码" required>
+                            </div>
+                            <div class="form-error" id="loginError"></div>
+                            <button type="submit" class="btn btn-primary btn-block" id="loginBtn">
+                                <span class="btn-text">登 录</span>
+                                <span class="btn-loading" style="display:none">登录中...</span>
+                            </button>
+                        </form>
+                        <div class="form-footer">
+                            还没有账号？<a href="#" onclick="showView('register')">立即注册</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Register View -->
+            <div class="view" id="view-register">
+                <div class="form-container">
+                    <div class="form-card">
+                        <h2>用户注册</h2>
+                        <p class="form-desc">填写信息并上传人脸照片完成注册</p>
+                        <form id="registerForm" onsubmit="handleRegister(event)">
+                            <div class="form-group">
+                                <label for="regUsername">用户名</label>
+                                <input type="text" id="regUsername" class="form-input" placeholder="请设置用户名" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="regPassword">密码</label>
+                                <input type="password" id="regPassword" class="form-input" placeholder="密码至少6位" required minlength="6">
+                            </div>
+                            <div class="form-group">
+                                <label for="regStudentId">学号/工号</label>
+                                <input type="text" id="regStudentId" class="form-input" placeholder="请输入学号或工号" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="regIdCard">身份证号</label>
+                                <input type="text" id="regIdCard" class="form-input" placeholder="请输入身份证号码" required>
+                            </div>
+                            <div class="form-group">
+                                <label>人脸照片</label>
+                                <div class="upload-area" id="uploadArea" onclick="document.getElementById('faceFile').click()">
+                                    <div class="upload-placeholder" id="uploadPlaceholder">
+                                        <div class="upload-icon">📷</div>
+                                        <p>点击上传人脸照片</p>
+                                        <p class="upload-hint">请上传清晰正面照</p>
+                                    </div>
+                                    <div class="upload-preview" id="uploadPreview" style="display:none">
+                                        <img id="previewImage" alt="预览">
+                                        <button type="button" class="btn btn-sm btn-outline" onclick="event.stopPropagation(); resetUpload()">重新选择</button>
+                                    </div>
+                                </div>
+                                <input type="file" id="faceFile" accept="image/*" style="display:none" onchange="previewUpload(event)">
+                                <p class="upload-status" id="uploadStatus"></p>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="useCamera" onchange="toggleCamera(this.checked)">
+                                    使用摄像头拍摄
+                                </label>
+                                <div id="cameraContainer" style="display:none; margin-top:8px;">
+                                    <video id="cameraVideo" autoplay playsinline style="width:100%;max-width:320px;border-radius:8px;"></video>
+                                    <div style="margin-top:8px;display:flex;gap:8px;">
+                                        <button type="button" class="btn btn-sm btn-primary" onclick="capturePhoto()">拍摄</button>
+                                        <button type="button" class="btn btn-sm btn-outline" onclick="stopCamera()">关闭摄像头</button>
+                                    </div>
+                                    <canvas id="photoCanvas" style="display:none;"></canvas>
+                                </div>
+                            </div>
+                            <div class="form-error" id="registerError"></div>
+                            <button type="submit" class="btn btn-primary btn-block" id="registerBtn">
+                                <span class="btn-text">注 册</span>
+                                <span class="btn-loading" style="display:none">注册中...</span>
+                            </button>
+                        </form>
+                        <div class="form-footer">
+                            已有账号？<a href="#" onclick="showView('login')">登录</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard View -->
+            <div class="view" id="view-dashboard">
+                <div class="dashboard-header">
+                    <div>
+                        <h2>用户控制台</h2>
+                        <p id="dashboardWelcome" class="text-muted">欢迎回来</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="showView('recognize')">
+                        📸 开始识别
+                    </button>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="statToday">0</div>
+                        <div class="stat-label">今日识别</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statWeek">0</div>
+                        <div class="stat-label">本周识别</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statMonth">0</div>
+                        <div class="stat-label">本月识别</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statTotal">0</div>
+                        <div class="stat-label">累计识别</div>
+                    </div>
+                </div>
+
+                <!-- Chart -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>近30天识别趋势</h3>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="statsChart" height="250"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recognition History -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>识别记录</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table" id="recordsTable">
+                                <thead>
+                                    <tr>
+                                        <th>时间</th>
+                                        <th>置信度</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recordsBody">
+                                    <tr><td colspan="2" class="text-center text-muted">暂无记录</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination" id="recordsPagination"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recognize View -->
+            <div class="view" id="view-recognize">
+                <div class="form-container">
+                    <div class="form-card">
+                        <h2>人脸识别</h2>
+                        <p class="form-desc">使用摄像头进行人脸识别</p>
+                        <div class="camera-section">
+                            <div class="camera-view">
+                                <video id="recogVideo" autoplay playsinline class="camera-feed"></video>
+                                <div class="camera-overlay" id="recogOverlay">
+                                    <div class="overlay-ring"></div>
+                                    <p class="overlay-text">请将脸部对准摄像头</p>
+                                </div>
+                            </div>
+                            <div class="camera-actions">
+                                <button class="btn btn-primary btn-lg" id="startRecogBtn" onclick="startRecognition()">
+                                    📸 开始识别
+                                </button>
+                                <button class="btn btn-outline" onclick="stopRecognitionCamera(); showView('dashboard')">
+                                    返回
+                                </button>
+                            </div>
+                            <div class="recognition-result" id="recogResult" style="display:none;">
+                                <div class="result-card" id="recogSuccess" style="display:none;">
+                                    <div class="result-icon">✅</div>
+                                    <h3>识别成功</h3>
+                                    <p>用户: <strong id="recogUsername"></strong></p>
+                                    <p>学号: <strong id="recogStudentId"></strong></p>
+                                    <p>置信度: <strong id="recogConfidence"></strong></p>
+                                </div>
+                                <div class="result-card result-error" id="recogFailed" style="display:none;">
+                                    <div class="result-icon">❌</div>
+                                    <h3>识别失败</h3>
+                                    <p id="recogErrorMsg">未识别到匹配的人脸</p>
+                                </div>
+                                <button class="btn btn-primary" onclick="startRecognition()">继续识别</button>
+                            </div>
+                            <div class="loading-spinner" id="recogLoading" style="display:none;">
+                                <div class="spinner"></div>
+                                <p>正在识别...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin View -->
+            <div class="view" id="view-admin">
+                <div class="dashboard-header">
+                    <h2>管理控制台</h2>
+                </div>
+
+                <!-- Admin Tabs -->
+                <div class="tabs">
+                    <button class="tab active" onclick="switchAdminTab('users', this)">用户管理</button>
+                    <button class="tab" onclick="switchAdminTab('records', this)">识别记录</button>
+                    <button class="tab" onclick="switchAdminTab('stats', this)">统计概览</button>
+                </div>
+
+                <!-- Users Tab -->
+                <div class="tab-content active" id="admin-users">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>注册用户</h3>
+                            <span class="badge" id="userCount">0</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>用户名</th>
+                                            <th>学号/工号</th>
+                                            <th>角色</th>
+                                            <th>注册时间</th>
+                                            <th>状态</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminUsersBody">
+                                        <tr><td colspan="7" class="text-center text-muted">加载中...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Records Tab -->
+                <div class="tab-content" id="admin-records">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>识别记录查询</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="filter-bar">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>开始日期</label>
+                                    <input type="date" id="filterStartDate" class="form-input" style="width:auto;">
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>结束日期</label>
+                                    <input type="date" id="filterEndDate" class="form-input" style="width:auto;">
+                                </div>
+                                <button class="btn btn-primary" onclick="adminLoadRecords()">查询</button>
+                            </div>
+                            <div class="table-responsive" style="margin-top:16px;">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>用户名</th>
+                                            <th>学号</th>
+                                            <th>识别时间</th>
+                                            <th>置信度</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminRecordsBody">
+                                        <tr><td colspan="4" class="text-center text-muted">请选择查询条件</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="pagination" id="adminRecordsPagination"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Tab -->
+                <div class="tab-content" id="admin-stats">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="adminStatToday">0</div>
+                            <div class="stat-label">今日识别</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="adminStatWeek">0</div>
+                            <div class="stat-label">本周识别</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="adminStatMonth">0</div>
+                            <div class="stat-label">本月识别</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="adminStatTotal">0</div>
+                            <div class="stat-label">总识别次数</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header"><h3>用户识别统计</h3></div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>用户名</th>
+                                            <th>学号</th>
+                                            <th>今日</th>
+                                            <th>本周</th>
+                                            <th>本月</th>
+                                            <th>总计</th>
+                                            <th>最后识别</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminSummaryBody">
+                                        <tr><td colspan="7" class="text-center text-muted">加载中...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header"><h3>近90天趋势</h3></div>
+                        <div class="card-body">
+                            <canvas id="adminChart" height="250"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Toast -->
+        <div class="toast-container" id="toastContainer"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
